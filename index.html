@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="id" translate="no" class="notranslate">
+<html lang="id" translate="no" class="notranslate" style="color-scheme:only light">
 <head>
     <meta charset="UTF-8">
     <meta name="google" content="notranslate">
-    <meta name="color-scheme" content="light dark">
-    <meta name="supported-color-schemes" content="light dark">
+    <meta name="color-scheme" content="only light">
+    <meta name="supported-color-schemes" content="light">
     <meta name="darkreader-lock">
+    <script id="force-light">(function(){try{var d=document.documentElement;d.style.colorScheme='only light';d.classList.remove('dark');d.removeAttribute('data-theme');
+var mm=window.matchMedia;if(mm){window.matchMedia=function(q){var r=mm.call(window,q);if(/prefers-color-scheme/i.test(q)){var dark=/dark/i.test(q);return{matches:!dark,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}}}return r}}
+}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -179,7 +182,7 @@ body.vcompact .weapon-card svg{width:44px!important;height:44px!important}
 body.vcompact #diffMenu{padding:8px;overflow:auto}
 body.vcompact #diffMenu > div{zoom:.85}
 body.touch #gameCanvas{will-change:transform}</style>
-<style id="ui-v3-css">:root{color-scheme:light dark}html,body{background:#030712;color:#f1f5f9}#gameContainer,canvas,img,svg,video{color-scheme:only light}@media (prefers-color-scheme:light){html,body{background:#030712;color:#f1f5f9}input,select,textarea,button{color-scheme:dark}}
+<style id="ui-v3-css">*,*::before,*::after,:root,html,body{color-scheme:only light}@media (prefers-color-scheme:dark){*,:root,html,body{color-scheme:only light}}html,body{background:#030712;color:#f1f5f9}
 html,body,canvas,#gameContainer{forced-color-adjust:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #tLeft,#tRight{width:104px;height:104px;border-radius:28px}
 #tJump{width:100px;height:100px;border-radius:50%}
