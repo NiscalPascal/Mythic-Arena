@@ -6575,9 +6575,10 @@ this.beginPath();this.rect(x0,0,Math.min(D.WW,D.VW+m*2),canvas.height);this.clip
 })();</script>
 <script id="v31-facing">(function(){
 if(typeof Player==='undefined')return;
-const RET=.6,_u=Player.prototype.update;
+const _u=Player.prototype.update;
+const RETW=()=>{const w=(typeof selectedWeapon!=='undefined'&&selectedWeapon)?selectedWeapon.id:'';return w==='STAFF'?.8:(w==='MJOLNIR'?.55:.6)};
 Player.prototype.update=function(dt){
-let dir=0;const x0=this.x;
+let dir=0;const x0=this.x;const RET=RETW();
 const on=()=>this.hp>0&&typeof gameState!=='undefined'&&gameState==='PLAYING'&&!(typeof levelState!=='undefined'&&levelState==='intro')&&window.__W&&window.__W.near;
 try{if(on()){const t=window.__W.near(this.x,this.y);if(t&&Math.abs(t.x-this.x)>10)dir=t.x>this.x?1:-1}}catch(e){}
 const r=_u.apply(this,arguments);
@@ -8114,5 +8115,19 @@ h1,h2,h3,.font-cinzel{text-wrap:balance}
 #spBars>div{font-variant-numeric:tabular-nums}
 .tbtn{letter-spacing:.02em}
 .tbtn small{font-size:10px!important;opacity:.8;margin-top:1px}</style>
+<script id="v32-weapon-speed">(function(){
+if(typeof Player==='undefined')return;
+const SPD={STAFF:1.25,MJOLNIR:.88},g=Player.prototype.getSpeed;
+let FK=1;   // kompensasi FPS: grafik rendah mengunci 30fps, gerak jalan dihitung per frame -> samakan dengan 60fps
+Player.prototype.getSpeed=function(){
+let s=g.apply(this,arguments);
+try{if(this===player&&typeof selectedWeapon!=='undefined'&&selectedWeapon){const m=SPD[selectedWeapon.id];if(m)s*=m}}catch(e){}
+return s*(this===player?FK:1)};
+const u=Player.prototype.update;
+Player.prototype.update=function(dt){
+if(this!==player)return u.apply(this,arguments);
+FK=(dt>22)?Math.min(3,dt/16.667):1;
+try{return u.apply(this,arguments)}finally{FK=1}};
+})();</script>
 </body>
 </html>
