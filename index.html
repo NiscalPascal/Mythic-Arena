@@ -88,7 +88,7 @@ border-radius: 4px;
 }</style>
 <style id="perf-css">#hudOverlay .backdrop-blur-md,#controlsHint .backdrop-blur-md{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:rgba(15,23,42,.92)!important}
 #hudOverlay *{text-shadow:none}
-#playerLevelBadge{display:none!important}</style>
+#playerLevelBadge{display:none!important}#armorCraftBtn{animation:none!important}</style>
 <style id="v222-css">#plStage,#plStage svg{animation:none}#plStage.plIn{animation:plin .9s ease-out}
 #plTxt{bottom:7%;padding:0 10%}#plTxt p{animation-delay:.5s;text-shadow:0 2px 14px #000,0 0 30px #000}
 #plTxt p.plBig{font-size:clamp(2rem,6vw,4rem);font-weight:900;letter-spacing:.14em;color:#fde68a;text-shadow:0 0 30px #f59e0b,0 2px 12px #000}
@@ -503,7 +503,7 @@ mendak:'M-1 -5.6L6 -7L6 7L-1 5.6Z',
 hilt:'M-.6 -3.5L-14 -3.9Q-22 -4.1 -25 -1.2Q-29.5 3 -27.5 8.2Q-24.5 12.4 -19.4 10.2Q-17 8 -19.6 5.2Q-19.8 3.4 -14 3.7L-.6 3.5Z',
 ring:'M-14.5 -4.2L-12.5 -4.2L-12.5 4L-14.5 4Z'
 };
-K.draw=function(c,o){o=o||{};const p=n=>new Path2D(K[n]),lw=o.lw||2.2;
+K.draw=function(c,o){o=o||{};const p=n=>K['_p'+n]||(K['_p'+n]=new Path2D(K[n])),lw=o.lw||2.2;
 c.save();c.lineJoin='round';c.lineCap='round';
 c.fillStyle='#7c3f12';c.fill(p('hilt'));c.strokeStyle='#2a1406';c.lineWidth=lw;c.stroke(p('hilt'));
 c.fillStyle='#d4a017';c.fill(p('ring'));
@@ -3094,7 +3094,7 @@ o.sqx=-o.sqy*.6;
 o.sway=Math.sin(S.T*1.6)*.03+mv*.05*Math.sin(S.ph*.45)-ht*.12;
 return o}
 const DR={};
-const PA=(c,d,f,s,w)=>{const p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w||2;c.lineJoin='round';c.lineCap='round';c.stroke(p)}};
+const __P2=new Map();const PA=(c,d,f,s,w)=>{let p=__P2.get(d);if(!p){if(__P2.size>2500)__P2.clear();p=new Path2D(d);__P2.set(d,p)}if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w||2;c.lineJoin='round';c.lineCap='round';c.stroke(p)}};
 const EL=(c,x,y,rx,ry,f,s,w,r)=>{c.beginPath();c.ellipse(x,y,rx,ry,r||0,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w||2;c.stroke()}};
 const GD=(c,x0,y0,x1,y1,a,b)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
 const LN=(c,x1,y1,x2,y2,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
@@ -4593,10 +4593,10 @@ Object.defineProperty(cx,'shadowBlur',{configurable:true,
 get:function(){return sbd.get.call(cx)},
 set:function(v){ sbd.set.call(cx, v*SB*K) }});
 var LV = window.__IS_TOUCH ? [
-{sb:0, fx:14, pt:60, tx:5, k:.9,  lock:1},
-{sb:0, fx:9,  pt:36, tx:4, k:.75, lock:1},
-{sb:0, fx:6,  pt:24, tx:3, k:.62, lock:1},
-{sb:0, fx:4,  pt:14, tx:2, k:.5,  lock:1}
+{sb:0, fx:14, pt:60, tx:5, k:.9},
+{sb:0, fx:9,  pt:36, tx:4, k:.75},
+{sb:0, fx:6,  pt:24, tx:3, k:.62},
+{sb:0, fx:4,  pt:14, tx:2, k:.5}
 ] : [
 {sb:1,  fx:60, pt:300, tx:16, k:1},
 {sb:.8, fx:30, pt:200, tx:12, k:1},
@@ -4609,16 +4609,37 @@ lvl = Math.max(0, Math.min(LV.length-1, n)); SB = LV[lvl].sb; KS = LV[lvl].k; ft
 if(Math.abs(pickK() - K) > .01) backing();
 }
 var raf0 = window.requestAnimationFrame.bind(window), acc = 0, prevTs = 0, vt = 0;
+/* ---- tier fps (khusus layar sentuh): 60fps jika HP kuat, otomatis 30fps stabil jika tidak ---- */
+var weakDev = window.__IS_TOUCH && ((navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||4) <= 3);
+var want60 = true, costs = [], ban60 = 0, back60 = 15000, tierAt = 0;
+if(window.__IS_TOUCH && weakDev){ want60 = false; ban60 = performance.now() + 20000; }
+function avgOf(a){ var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return a.length ? s/a.length : 0; }
+function p90Of(a){ var b=a.slice().sort(function(x,y){return x-y}); return b.length ? b[Math.floor(b.length*.9)] : 0; }
+function demote60(now){ if(!want60) return; want60 = false; costs.length = 0; ft.length = 0; good = 0; acc = 0;
+ban60 = now + back60; back60 = Math.min(back60*2, 300000); tierAt = now; }
+function promote60(now){ if(want60) return; want60 = true; costs.length = 0; ft.length = 0; good = 0; acc = 0; tierAt = now; }
+function ctl(c, now){
+if(FORCE_HIGH || window.__perfLock || gameState !== 'PLAYING' || document.hidden){ return; }
+if(c > 400) return;   // lonjakan sekali (tab di-resume, dsb.) jangan dihitung
+costs.push(c); if(costs.length > 180) costs.shift();
+if(want60){
+if(costs.length >= 90){ var rc = costs.slice(-90); if(avgOf(rc) > 12 || p90Of(rc) > 24) demote60(now); }
+} else if(now > ban60 && costs.length >= 180){
+if(avgOf(costs) < 6.5 && p90Of(costs) < 10) promote60(now);
+}
+}
 window.requestAnimationFrame = function(cb){
 if(cb !== update) return raf0(cb);
 return raf0(function w(ts){
 if(!prevTs){ prevTs = ts; vt = ts; }
 var d = ts - prevTs; prevTs = ts; acc += d;
-var tg = LV[lvl].lock ? 33.333 : 16.667;
+var tg = (LV[lvl].lock || (window.__IS_TOUCH && !want60)) ? 33.333 : 16.667;
 if(acc < tg - d*0.5 - 0.3){ raf0(w); return; }
 vt += Math.min(acc, 50);
 acc = 0;
+var t0 = performance.now();
 cb(vt);
+if(window.__IS_TOUCH){ try{ ctl(performance.now() - t0, t0); }catch(_){} }
 });
 };
 var lastGS = '';
@@ -4632,7 +4653,8 @@ if(lastT){ var d = now-lastT; if(d<400){ ft.push(d); if(ft.length>30) ft.shift()
 lastT = now;
 if(!FORCE_HIGH && !window.__perfLock && ft.length>=30){
 var a = 0; for(var i=0;i<ft.length;i++) a += ft[i]; a /= ft.length;
-if(a > (LV[lvl].lock ? 40 : (window.__IS_TOUCH?21:19)) && lvl < LV.length-1){ noUpUntil = now + 30000; setLevel(lvl+1); }
+if(window.__IS_TOUCH && want60 && a > 26){ demote60(now); }   // tak sanggup 60fps -> kunci 30fps stabil dulu, baru turunkan kualitas
+else if(a > ((LV[lvl].lock || (window.__IS_TOUCH && !want60)) ? 40 : (window.__IS_TOUCH?22:19)) && lvl < LV.length-1){ noUpUntil = now + 30000; setLevel(lvl+1); }
 else if(lvl > 0 && a < 15 && now > noUpUntil){ if(++good > 500) setLevel(lvl-1); }
 else if(a >= 15) good = 0;
 }
@@ -4650,7 +4672,7 @@ document.addEventListener('visibilitychange', function(){ dirty = true; });
 window.addEventListener('resize', function(){ if(Math.abs(pickK()-K) > .01) backing(); dirty = true; });
 window.__perfQ = function(){ return K; };   // dipakai kode yang membaca piksel buffer (drawImage)
 window.__snap = function(v){ var d = ((window.__VIEW && window.__VIEW.s) || 1) * (window.devicePixelRatio || 1); return Math.round(v*d)/d; };
-window.__perf = function(){ return {level:lvl, q:K, shadow:SB, w:LW, h:LH, backing:[wd.get.call(cv), hd.get.call(cv)]}; };
+window.__perf = function(){ return {fps60:want60, level:lvl, q:K, shadow:SB, w:LW, h:LH, backing:[wd.get.call(cv), hd.get.call(cv)]}; };
 window.__perfSet = setLevel;
 })();</script>
 <script id="v24-features">(function(){
@@ -6649,16 +6671,17 @@ down[k] = (down[k] || 0) + 1; if (down[k] === 1) fire('keydown', k);
 if (k === 'a' || k === 'd'){ var n = performance.now(); if (n - lastDir[k] < DASH_WINDOW){ lastDir[k] = 0; doDash(); } else lastDir[k] = n; }
 } else { down[k] = Math.max(0, (down[k] || 1) - 1); if (down[k] === 0) fire('keyup', k); }
 }
-function stickReset(){ sId = null; if (!stick) return; ['w','a','s','d'].forEach(function(k){ sSet(k, false) }); knob.style.transform = ''; stick.classList.remove('on'); }
+function stickReset(){ sId = null; sRect = null; if (!stick) return; ['w','a','s','d'].forEach(function(k){ sSet(k, false) }); knob.style.transform = ''; stick.classList.remove('on'); }
+var sRect = null;
 function sMove(e){
-var r = stick.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy), m = R * .58;
+var r = sRect || (sRect = stick.getBoundingClientRect()), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy), m = R * .58;
 if (d > m){ dx *= m / d; dy *= m / d; }
 knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
 var t = R * .26, ax = Math.abs(dx), ay = Math.abs(dy), H = ax > t && ax >= ay * .6, V = ay > t && ay >= ax * .6;   // arah dominan; diagonal hanya mendekati 45°
 sSet('a', H && dx < 0); sSet('d', H && dx > 0); sSet('w', V && dy < 0); sSet('s', V && dy > 0);
 }
 if (stick){
-stick.addEventListener('pointerdown', function(e){ if (sId !== null) return; e.preventDefault(); sId = e.pointerId; try{ stick.setPointerCapture(e.pointerId) }catch(_){} stick.classList.add('on'); sMove(e); });
+stick.addEventListener('pointerdown', function(e){ if (sId !== null) return; e.preventDefault(); sId = e.pointerId; try{ stick.setPointerCapture(e.pointerId) }catch(_){} stick.classList.add('on'); sRect = null; sMove(e); });
 stick.addEventListener('pointermove', function(e){ if (e.pointerId === sId) sMove(e); });
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ stick.addEventListener(ev, function(e){ if (e.pointerId === sId) stickReset(); }); });
 stick.addEventListener('contextmenu', function(e){ e.preventDefault(); });
