@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="google" content="notranslate">
-    <meta name="color-scheme" content="dark">
-    <meta name="supported-color-schemes" content="dark">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <meta name="darkreader-lock">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#030712">
+<script id="audio-fix">(function(){try{var B=window.BaseAudioContext||window.AudioContext;if(!B)return;var d=Object.getOwnPropertyDescriptor(B.prototype,'destination');if(!d||!d.get)return;Object.defineProperty(B.prototype,'destination',{configurable:true,get:function(){if(!this.__mst){var r=d.get.call(this),g=this.createGain(),c=this.createDynamicsCompressor(),lp=this.createBiquadFilter(),hp=this.createBiquadFilter();g.gain.value=.75;c.threshold.value=-16;c.knee.value=14;c.ratio.value=10;c.attack.value=.003;c.release.value=.18;lp.type='lowpass';lp.frequency.value=9500;lp.Q.value=.5;hp.type='highpass';hp.frequency.value=25;g.connect(hp);hp.connect(c);c.connect(lp);lp.connect(r);this.__mst=g}return this.__mst}})}catch(e){}})();</script>
+
     
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="screen-orientation" content="landscape">
@@ -177,7 +179,7 @@ body.vcompact .weapon-card svg{width:44px!important;height:44px!important}
 body.vcompact #diffMenu{padding:8px;overflow:auto}
 body.vcompact #diffMenu > div{zoom:.85}
 body.touch #gameCanvas{will-change:transform}</style>
-<style id="ui-v3-css">:root{color-scheme:dark}
+<style id="ui-v3-css">:root{color-scheme:light dark}html,body{background:#030712;color:#f1f5f9}#gameContainer,canvas,img,svg,video{color-scheme:only light}@media (prefers-color-scheme:light){html,body{background:#030712;color:#f1f5f9}input,select,textarea,button{color-scheme:dark}}
 html,body,canvas,#gameContainer{forced-color-adjust:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #tLeft,#tRight{width:104px;height:104px;border-radius:28px}
 #tJump{width:100px;height:100px;border-radius:50%}
@@ -739,7 +741,7 @@ return ctr+`<defs>
 return{main,diff,weapon}})();
 class SoundFX {
 constructor() { this.ctx = null; }
-init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:'playback'}); }
 playTone(freq, type, duration, vol = 0.1) {
 if (!this.ctx) return;
 try {
@@ -747,12 +749,14 @@ const osc = this.ctx.createOscillator();
 const gain = this.ctx.createGain();
 osc.type = type;
 osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+const t0=this.ctx.currentTime;
+gain.gain.setValueAtTime(0.0001, t0);
+gain.gain.linearRampToValueAtTime(vol*0.8, t0 + 0.005);
+gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
 osc.connect(gain);
 gain.connect(this.ctx.destination);
-osc.start();
-osc.stop(this.ctx.currentTime + duration);
+osc.start(t0);
+osc.stop(t0 + duration + 0.02);
 } catch(e) {}
 }
 shoot() { this.playTone(650, 'sawtooth', 0.08, 0.08); }
@@ -4583,7 +4587,7 @@ K = pickK();
 wd.set.call(cv, Math.max(1, Math.round(LW*K)));   // mengubah ukuran buffer mereset state context
 hd.set.call(cv, Math.max(1, Math.round(LH*K)));
 cv.style.width = '100%'; cv.style.height = '100%';
-cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = window.__IS_TOUCH ? 'low' : 'high';
+cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low';
 dirty = true;
 }
 Object.defineProperty(cv,'width', {configurable:true, get:function(){return LW}, set:function(v){LW=Math.round(v); backing()}});
@@ -4593,15 +4597,15 @@ Object.defineProperty(cx,'shadowBlur',{configurable:true,
 get:function(){return sbd.get.call(cx)},
 set:function(v){ sbd.set.call(cx, v*SB*K) }});
 var LV = window.__IS_TOUCH ? [
-{sb:0, fx:14, pt:60, tx:5, k:.9},
-{sb:0, fx:9,  pt:36, tx:4, k:.75},
-{sb:0, fx:6,  pt:24, tx:3, k:.62},
-{sb:0, fx:4,  pt:14, tx:2, k:.5}
+{sb:0, fx:14, pt:60, tx:5, k:1},
+{sb:0, fx:9,  pt:36, tx:4, k:1},
+{sb:0, fx:6,  pt:24, tx:3, k:1},
+{sb:0, fx:4,  pt:14, tx:2, k:1}
 ] : [
 {sb:1,  fx:60, pt:300, tx:16, k:1},
 {sb:.8, fx:30, pt:200, tx:12, k:1},
-{sb:.5, fx:16, pt:100, tx:8,  k:.85},
-{sb:0,  fx:8,  pt:40,  tx:5,  k:.7, lock:1}
+{sb:.5, fx:16, pt:100, tx:8,  k:1},
+{sb:0,  fx:8,  pt:40,  tx:5,  k:1}
 ];
 var lvl = 0, ft = [], lastT = 0, good = 0, noUpUntil = 0;
 function setLevel(n){
