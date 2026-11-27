@@ -201,7 +201,7 @@ body.touch #cdDock *{text-align:left!important}
 #pauseCraft{background:#4f46e5}#pauseCraft:hover{background:#6366f1}
 #pauseMusic{background:#1e293b;color:#e2e8f0}#pauseMusic:hover{background:#334155}</style>
 <style id="patch-v14">#levelClearModal #btnCraftLC{display:none!important}#levelBanner~#armorCraftBtn,body.lv-intro #armorCraftBtn{display:none!important}</style>
-<style id="lowfx-css">@media (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}</style>
+<style id="lowfx-css">@media (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#hudOverlay *,#controlsHint *,#touchUI *,#bossBar *,#levelBanner *{box-shadow:none!important;text-shadow:none!important;filter:none!important}}</style>
 </head>
 <body translate="no" class="notranslate relative w-screen h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center">
 <style id="arkan-intro-css">#arkanIntro{position:fixed;inset:0;z-index:2147483647;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -4575,7 +4575,7 @@ var hd = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'height');
 var LW = cv.width, LH = cv.height, K = 1, SB = 1, KS = 1, dirty = true;
 function pickK(){
 var rs = window.__RS || 1, fit = Math.sqrt(MAX_PIXELS / Math.max(1, LW * LH));
-var cap = window.__IS_TOUCH ? Math.min(rs, 1.25) : rs;
+var cap = window.__IS_TOUCH ? Math.min(rs, 1) : rs;
 return Math.max(.5, Math.min(cap, fit) * KS);
 }
 function backing(){
@@ -4593,10 +4593,10 @@ Object.defineProperty(cx,'shadowBlur',{configurable:true,
 get:function(){return sbd.get.call(cx)},
 set:function(v){ sbd.set.call(cx, v*SB*K) }});
 var LV = window.__IS_TOUCH ? [
-{sb:.5, fx:24, pt:120, tx:8, k:1},
-{sb:.25,fx:14, pt:70,  tx:5, k:.85},
-{sb:0,  fx:9,  pt:40,  tx:4, k:.72},
-{sb:0,  fx:5,  pt:24,  tx:3, k:.6, lock:1}
+{sb:0, fx:14, pt:60, tx:5, k:.9,  lock:1},
+{sb:0, fx:9,  pt:36, tx:4, k:.75, lock:1},
+{sb:0, fx:6,  pt:24, tx:3, k:.62, lock:1},
+{sb:0, fx:4,  pt:14, tx:2, k:.5,  lock:1}
 ] : [
 {sb:1,  fx:60, pt:300, tx:16, k:1},
 {sb:.8, fx:30, pt:200, tx:12, k:1},
@@ -4632,7 +4632,7 @@ if(lastT){ var d = now-lastT; if(d<400){ ft.push(d); if(ft.length>30) ft.shift()
 lastT = now;
 if(!FORCE_HIGH && !window.__perfLock && ft.length>=30){
 var a = 0; for(var i=0;i<ft.length;i++) a += ft[i]; a /= ft.length;
-if(a > (window.__IS_TOUCH?21:19) && lvl < LV.length-1){ noUpUntil = now + 30000; setLevel(lvl+1); }
+if(a > (LV[lvl].lock ? 40 : (window.__IS_TOUCH?21:19)) && lvl < LV.length-1){ noUpUntil = now + 30000; setLevel(lvl+1); }
 else if(lvl > 0 && a < 15 && now > noUpUntil){ if(++good > 500) setLevel(lvl-1); }
 else if(a >= 15) good = 0;
 }
@@ -4645,7 +4645,7 @@ cx.setTransform(K,0,0,K,0,0);
 return true;
 };
 var weak = window.__IS_TOUCH && ((navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||4) <= 3);
-if(!FORCE_HIGH) setLevel(window.__IS_TOUCH ? (weak ? 2 : 1) : 0); else backing();
+if(window.__IS_TOUCH && FORCE_HIGH) setLevel(0); else if(!FORCE_HIGH) setLevel(/[?&]quality=low/.test(location.search) ? LV.length-1 : (window.__IS_TOUCH ? (weak ? 2 : 1) : 0)); else backing();
 document.addEventListener('visibilitychange', function(){ dirty = true; });
 window.addEventListener('resize', function(){ if(Math.abs(pickK()-K) > .01) backing(); dirty = true; });
 window.__perfQ = function(){ return K; };   // dipakai kode yang membaca piksel buffer (drawImage)
